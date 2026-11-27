@@ -55,17 +55,28 @@ section{animation:fadeUp .28s ease}
 nav button.on svg{transform:translateY(-2px);transition:transform .2s}
 .toast{animation:pop .25s ease}@keyframes pop{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 header svg{box-shadow:0 4px 14px rgba(0,0,0,.18)}
+
+/* v6 */
+.scrollchips{display:flex;gap:7px;overflow-x:auto;padding:10px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.scrollchips::-webkit-scrollbar{display:none}.scrollchips .chip{white-space:nowrap;flex:none}
+.step{display:inline-flex;align-items:center;gap:2px;margin-top:6px;background:var(--bg);border-radius:99px;padding:3px}
+.step button{width:32px;height:32px;border-radius:50%;border:0;background:var(--card);color:var(--pri);font-size:20px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.14);-webkit-appearance:none;transition:transform .1s}
+.step button:active{transform:scale(.86)}.step span{min-width:36px;text-align:center;font-weight:700;font-size:15px}.step span.q0{color:var(--bad)}
+.warn{display:flex;gap:10px;align-items:center;justify-content:space-between;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.5);color:#b45309;padding:12px 14px;border-radius:14px;margin-bottom:12px;font-size:13px;font-weight:600}
+.warn.red{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.5);color:var(--bad)}.warn .btn{flex:none}
+.dupw{color:#b45309;font-size:12px;font-weight:600;margin-top:6px}
+.lg{padding:9px 0;border-bottom:1px solid var(--bd);font-size:13px}.lg:last-child{border:0}.lg small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+@media(prefers-color-scheme:dark){.warn{color:#fbbf24}.dupw{color:#fbbf24}.warn.red{color:#f87171}}
 </style></head><body>
 <header>
 <svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><path d="M32 10l20 10v24L32 54 12 44V20z"/><path d="M12 20l20 10 20-10M32 30v24"/></svg>
-<div><h1>STOCKER</h1><p>Catat stok barang, simpel &amp; offline · v5</p></div></header>
+<div><h1>STOCKER</h1><p>Catat stok barang, simpel &amp; offline · v6</p></div></header>
 <main>
 <section id="p-input">
 <div class="card">
 <div id="eb" class="hide" style="background:rgba(0,122,255,.12);color:var(--pri);padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600"></div>
 <label style="margin-top:0">Jenis barang</label><div class="types" id="types"></div>
 <label>Kode barang</label>
-<input id="kode" placeholder="mis. SJ-001">
+<input id="kode" placeholder="mis. SJ-001" oninput="dupHint('kode','dupw',null)"><div class="dupw hide" id="dupw"></div>
 <label>Nama barang</label><input id="nama" placeholder="mis. Sendal Jepit Biru">
 <div class="row"><div><label>Harga (Rp)</label><input id="harga" type="number" inputmode="numeric" placeholder="0"></div><div><label>Jumlah</label><input id="jml" type="number" inputmode="numeric" placeholder="0"></div></div>
 <label>Lokasi penyimpanan</label><input id="lok" placeholder="mis. Rak A2 / Gudang belakang">
@@ -74,11 +85,14 @@ header svg{box-shadow:0 4px 14px rgba(0,0,0,.18)}
 <button class="btn sec hide" id="cbtn" style="margin-top:8px" onclick="resetForm()">Batal edit</button>
 </div></section>
 <section id="p-data" class="hide">
+<div id="bkn" class="hide"><span id="bkt"></span><button class="btn sm" onclick="backupNow()">Backup</button></div>
 <div class="stats"><div><b id="st1">0</b><span>Jenis item</span></div><div><b id="st2">0</b><span>Total stok</span></div></div>
 <div class="card">
 <input id="q" placeholder="🔍 Cari nama / kode / lokasi" oninput="render()">
-<div class="row" style="margin-top:8px"><select id="f" onchange="render()"></select></div>
+<div class="scrollchips" id="fchips"></div>
+<select id="so" onchange="render()" style="margin-top:6px"><option value="new">Urutkan: Terbaru</option><option value="nama">Nama A–Z</option><option value="jmin">Jumlah paling sedikit</option><option value="jmax">Jumlah paling banyak</option><option value="hmin">Harga termurah</option><option value="hmax">Harga termahal</option></select>
 <div id="list"></div></div>
+<div class="card"><b>Riwayat perubahan</b><div id="lgl"></div></div>
 <div class="card"><b>Export data</b>
 <label>Pilih jenis yang diexport</label><select id="ef"></select>
 <div class="row" style="margin-top:10px"><button class="btn" onclick="exp('xls')">Excel (.xls)</button><button class="btn sec" onclick="exp('csv')">CSV</button></div></div>
@@ -95,7 +109,7 @@ header svg{box-shadow:0 4px 14px rgba(0,0,0,.18)}
 <div id="eform" class="hide"><div class="card">
 <div style="background:rgba(0,122,255,.12);color:var(--pri);padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600" id="etitle"></div>
 <label>Jenis barang</label><div class="types" id="etypes"></div>
-<label>Kode barang</label><input id="ekode">
+<label>Kode barang</label><input id="ekode" oninput="dupHint('ekode','edupw',eid)"><div class="dupw hide" id="edupw"></div>
 <label>Nama barang</label><input id="enama">
 <div class="row"><div><label>Harga (Rp)</label><input id="eharga" type="number" inputmode="numeric"></div><div><label>Jumlah</label><input id="ejml" type="number" inputmode="numeric"></div></div>
 <label>Lokasi penyimpanan</label><input id="elok" placeholder="mis. Rak B3">
@@ -103,6 +117,7 @@ header svg{box-shadow:0 4px 14px rgba(0,0,0,.18)}
 <button class="btn" onclick="saveEdit()">Simpan Perubahan</button>
 <button class="btn sec" style="margin-top:8px" onclick="backEdit()">Kembali</button>
 <button class="btn bad" style="margin-top:8px" onclick="delEdit()">Hapus Barang</button>
+<div id="ehist" style="margin-top:18px"></div>
 </div></div></section>
 </main>
 <nav>
@@ -122,21 +137,45 @@ const rp=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function drawTypes(){$("types").innerHTML=TYPES.map(t=>`<button class="chip ${t===jenis?"on":""}" onclick="jenis='${t}';drawTypes()">${t}</button>`).join("")}
 const opts='<option value="">Semua jenis</option>'+TYPES.map(t=>`<option>${t}</option>`).join("");
-$("f").innerHTML=opts;$("ef").innerHTML=opts;
+$("ef").innerHTML=opts;
 function tab(n){["input","edit","data"].forEach(x=>{$("p-"+x).classList.toggle("hide",x!==n);$("n-"+x).classList.toggle("on",x===n)});if(n==="data")render();if(n==="edit"){backEdit();renderEdit()}scrollTo(0,0)}
-function resetForm(){editId=null;["kode","nama","harga","jml","lok"].forEach(i=>$(i).value="");$("sbtn").textContent="Simpan Barang";$("cbtn").classList.add("hide");$("eb").classList.add("hide")}
+function resetForm(){editId=null;["kode","nama","harga","jml","lok"].forEach(i=>$(i).value="");$("dupw").classList.add("hide");$("sbtn").textContent="Simpan Barang";$("cbtn").classList.add("hide");$("eb").classList.add("hide")}
+const LK="stocker_log_v1",BK="stocker_lastbk";let log=[],ft="";
+try{log=JSON.parse(localStorage.getItem(LK)||"[]")}catch(e){log=[]}
+function saveLog(){try{localStorage.setItem(LK,JSON.stringify(log.slice(0,300)))}catch(e){}}
+function addLog(x,text,k,from,to){log.unshift({t:Date.now(),id:x.id,nama:x.nama,text,k,from,to});log=log.slice(0,300);saveLog()}
+function logQty(x,from,to){const l=log[0],n=Date.now();
+if(l&&l.id===x.id&&l.k==="q"&&n-l.t<120000){l.to=to;l.t=n;if(l.from===to)log.shift();else l.text="Jumlah "+l.from+" → "+to}
+else addLog(x,"Jumlah "+from+" → "+to,"q",from,to);saveLog()}
+const fmtT=t=>new Date(t).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+function setBk(){try{localStorage.setItem(BK,Date.now())}catch(e){}}
+function getBk(){try{return +localStorage.getItem(BK)||0}catch(e){return 0}}
+const dup=(k,ex)=>{k=(k||"").trim().toLowerCase();return k&&!/^0+$/.test(k)&&items.find(x=>x.id!==ex&&String(x.kode).trim().toLowerCase()===k)};
+function dupHint(i,o,ex){const d=dup($(i).value,ex);$(o).classList.toggle("hide",!d);if(d)$(o).textContent="⚠️ Kode ini sudah dipakai: "+d.nama}
 function save(){
 const o={jenis,kode:$("kode").value.trim(),nama:$("nama").value.trim(),harga:+$("harga").value||0,jumlah:+$("jml").value||0,lok:$("lok").value.trim()};
 if(!o.nama||!o.kode){toast("Nama & kode wajib diisi");return}
-if(editId){const i=items.findIndex(x=>x.id===editId);items[i]={...items[i],...o}}else items.unshift({id:Date.now(),...o});
-persist();const wasEdit=!!editId;toast(wasEdit?"Perubahan tersimpan ✓":"Barang tersimpan ✓");resetForm();if(wasEdit)tab("data")}
+const d=dup(o.kode,null);if(d&&!confirm('Kode "'+o.kode+'" sudah dipakai oleh "'+d.nama+'". Tetap simpan?'))return;
+const x={id:Date.now(),...o};items.unshift(x);addLog(x,"Ditambahkan · jumlah "+o.jumlah+" · "+(o.lok||"tanpa lokasi"),"n");
+persist();toast("Barang tersimpan ✓");resetForm()}
+function adj(id,d){const x=items.find(i=>i.id===id);if(!x)return;const from=x.jumlah||0,to=Math.max(0,from+d);if(to===from)return;x.jumlah=to;logQty(x,from,to);persist();render()}
+function renderBanner(){const b=$("bkn"),t=getBk();if(!items.length){b.className="hide";return}
+const d=t?Math.floor((Date.now()-t)/864e5):null;if(d!==null&&d<3){b.className="hide";return}
+b.className="warn"+(d===null||d>=7?" red":"");
+$("bkt").textContent=d===null?"Belum pernah backup. Export sekarang biar data aman.":"Terakhir backup "+d+" hari lalu. Export biar data aman."}
+function backupNow(){$("ef").value="";exp("csv")}
+function renderLog(){$("lgl").innerHTML=log.length?log.slice(0,20).map(l=>`<div class="lg"><b>${esc(l.nama)}</b> · ${esc(l.text)}<small>${fmtT(l.t)}</small></div>`).join(""):'<div class="empty" style="padding:14px 0">Belum ada riwayat</div>'}
+function renderChips(){const c={"":items.length};TYPES.forEach(t=>c[t]=items.filter(x=>x.jenis===t).length);
+$("fchips").innerHTML=["",...TYPES].map(t=>`<button class="chip ${t===ft?"on":""}" onclick="ft='${t}';render()">${t||"Semua"} · ${c[t]}</button>`).join("")}
 function render(){
-const q=$("q").value.toLowerCase(),f=$("f").value;
-const L=items.filter(x=>(!f||x.jenis===f)&&(x.nama+x.kode+x.lok).toLowerCase().includes(q));
+const q=$("q").value.toLowerCase(),so=$("so").value;
+let L=items.filter(x=>(!ft||x.jenis===ft)&&(x.nama+x.kode+x.lok).toLowerCase().includes(q));
+const S={new:(a,b)=>b.id-a.id,nama:(a,b)=>a.nama.localeCompare(b.nama,"id"),jmin:(a,b)=>(a.jumlah||0)-(b.jumlah||0),jmax:(a,b)=>(b.jumlah||0)-(a.jumlah||0),hmin:(a,b)=>a.harga-b.harga,hmax:(a,b)=>b.harga-a.harga};
+L=[...L].sort(S[so]||S.new);
 $("st1").textContent=items.length;$("st2").textContent=items.reduce((a,b)=>a+(+b.jumlah||0),0).toLocaleString("id-ID");
 $("list").innerHTML=L.length?L.map(x=>`<div class="item"><div><b>${esc(x.nama)}</b><small>Kode: ${esc(x.kode)}</small><div class="chips"><span class="tag">${x.jenis}</span><span class="loc">${esc(x.lok||"Belum ada lokasi")}</span></div></div>
-<div style="text-align:right"><div class="price">${rp(x.harga)}</div><div class="qty${x.jumlah?"":" q0"}">Jumlah: <b>${x.jumlah||0}</b></div></div></div>`).join(""):'<div class="empty">Belum ada data barang</div>'}
-
+<div style="text-align:right"><div class="price">${rp(x.harga)}</div><div class="step"><button onclick="adj(${x.id},-1)" aria-label="Kurangi">−</button><span class="${x.jumlah?"":"q0"}">${x.jumlah||0}</span><button onclick="adj(${x.id},1)" aria-label="Tambah">+</button></div></div></div>`).join(""):'<div class="empty">Tidak ada barang</div>';
+renderChips();renderBanner();renderLog()}
 function parseCSV(t){t=t.replace(/^\ufeff/,"");const d=(t.split("\n")[0].match(/;/g)||[]).length>(t.split("\n")[0].match(/,/g)||[]).length?";":",";
 const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
 if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
@@ -160,15 +199,24 @@ function drawE(){$("etypes").innerHTML=TYPES.map(t=>`<button class="chip ${t===e
 function renderEdit(){const q=$("eq").value.toLowerCase();
 const L=items.filter(x=>(x.nama+x.kode+x.lok+x.jenis).toLowerCase().includes(q));
 $("el").innerHTML=L.length?L.map(x=>`<div class="item" style="cursor:pointer" onclick="openEdit(${x.id})"><div><b>${esc(x.nama)}</b><small>Kode: ${esc(x.kode)}</small><div class="chips"><span class="tag">${x.jenis}</span><span class="loc">${esc(x.lok||"Belum ada lokasi")}</span></div></div><div style="text-align:right"><div class="price">${rp(x.harga)} ›</div><div class="qty${x.jumlah?"":" q0"}">Jumlah: <b>${x.jumlah||0}</b></div></div></div>`).join(""):'<div class="empty">Belum ada barang. Tambahkan dulu di tab Input.</div>'}
-function openEdit(id){const x=items.find(i=>i.id===id);if(!x)return;eid=id;ej=x.jenis;drawE();
+function openEdit(id){const x=items.find(i=>i.id===id);if(!x)return;eid=id;ej=x.jenis;drawE();renderEHist(id);dupHint("ekode","edupw",id);
 $("etitle").textContent="✏️ Mengedit: "+x.nama;$("ekode").value=x.kode;$("enama").value=x.nama;$("eharga").value=x.harga;$("ejml").value=x.jumlah||0;$("elok").value=x.lok;
 $("elist").classList.add("hide");$("eform").classList.remove("hide");scrollTo(0,0)}
 function backEdit(){eid=null;$("eform").classList.add("hide");$("elist").classList.remove("hide")}
+function renderEHist(id){const L=log.filter(l=>l.id===id).slice(0,8);$("ehist").innerHTML=L.length?'<b style="font-size:13px">Riwayat barang ini</b>'+L.map(l=>`<div class="lg">${esc(l.text)}<small>${fmtT(l.t)}</small></div>`).join(""):""}
 function saveEdit(){const x=items.find(i=>i.id===eid);if(!x)return;
 const kode=$("ekode").value.trim(),nama=$("enama").value.trim();if(!kode||!nama){toast("Nama & kode wajib diisi");return}
-Object.assign(x,{jenis:ej,kode,nama,harga:+$("eharga").value||0,jumlah:+$("ejml").value||0,lok:$("elok").value.trim()});
-persist();toast("Perubahan tersimpan ✓");backEdit();renderEdit()}
-function delEdit(){if(!confirm("Hapus barang ini?"))return;items=items.filter(i=>i.id!==eid);persist();toast("Barang dihapus");backEdit();renderEdit()}
+const d=dup(kode,eid);if(d&&!confirm('Kode "'+kode+'" sudah dipakai oleh "'+d.nama+'". Tetap simpan?'))return;
+const n={jenis:ej,kode,nama,harga:+$("eharga").value||0,jumlah:+$("ejml").value||0,lok:$("elok").value.trim()};
+const lg=t=>addLog({id:x.id,nama},t,"e");
+if(n.jumlah!==(x.jumlah||0))lg("Jumlah "+(x.jumlah||0)+" → "+n.jumlah);
+if(n.lok!==x.lok)lg("Lokasi "+(x.lok||"-")+" → "+(n.lok||"-"));
+if(n.harga!==x.harga)lg("Harga "+rp(x.harga)+" → "+rp(n.harga));
+if(n.nama!==x.nama)lg('Nama diubah dari "'+x.nama+'"');
+if(n.kode!==x.kode)lg("Kode "+x.kode+" → "+n.kode);
+if(n.jenis!==x.jenis)lg("Jenis "+x.jenis+" → "+n.jenis);
+Object.assign(x,n);persist();toast("Perubahan tersimpan ✓");backEdit();renderEdit()}
+function delEdit(){const x=items.find(i=>i.id===eid);if(!x||!confirm("Hapus barang ini?"))return;addLog(x,"Dihapus","d");items=items.filter(i=>i.id!==eid);persist();toast("Barang dihapus");backEdit();renderEdit()}
 function exp(fmt){
 const f=$("ef").value,L=items.filter(x=>!f||x.jenis===f);
 if(!L.length){toast("Tidak ada data untuk diexport");return}
@@ -177,7 +225,7 @@ let body,mime,ext;
 if(fmt==="csv"){const c=v=>'"'+String(v).replace(/"/g,'""')+'"';body="\ufeff"+[H,...R].map(r=>r.map(c).join(",")).join("\r\n");mime="text/csv";ext="csv"}
 else{body='<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1"><tr>'+H.map(h=>`<th style="background:#007aff;color:#fff">${h}</th>`).join("")+"</tr>"+R.map(r=>"<tr>"+r.map((v,i)=>`<td${i===1?' style="mso-number-format:\\@"':""}>${esc(v)}</td>`).join("")+"</tr>").join("")+"</table></body></html>";mime="application/vnd.ms-excel";ext="xls"}
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([body],{type:mime+";charset=utf-8"}));
-a.download="STOCKER-"+(f||"semua").replace(/ /g,"-")+"."+ext;document.body.appendChild(a);a.click();a.remove();toast("Export berhasil")}
+a.download="STOCKER-"+(f||"semua").replace(/ /g,"-")+"."+ext;document.body.appendChild(a);a.click();a.remove();if(!f)setBk();toast("Export berhasil");renderBanner()}
 
 /* ===== Backup otomatis ke file (Chrome/Edge) ===== */
 let fh=null;
@@ -186,7 +234,7 @@ async function idbSet(v){try{const d=await idb();d.transaction("k","readwrite").
 async function idbGet(){try{const d=await idb();return await new Promise(r=>{const q=d.transaction("k").objectStore("k").get("fh");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
 function csvAll(){const c=v=>'"'+String(v).replace(/"/g,'""')+'"';return "\ufeff"+[["Jenis","Kode Barang","Nama Barang","Harga","Lokasi","Jumlah"],...items.map(x=>[x.jenis,x.kode,x.nama,x.harga,x.lok,x.jumlah||0])].map(r=>r.map(c).join(",")).join("\r\n")}
 function bkStatus(t,ok){$("bkst").innerHTML="Status: "+(ok?'<b style="color:var(--ok)">':"<b>")+t+"</b>"}
-async function writeBackup(){if(!fh)return;try{const w=await fh.createWritable();await w.write(csvAll());await w.close();bkStatus("aktif · terakhir "+new Date().toLocaleTimeString("id-ID"),true)}catch(e){bkStatus("izin file perlu dikonfirmasi ulang");$("bkbtn").textContent="Lanjutkan backup otomatis";fh=null}}
+async function writeBackup(){if(!fh)return;try{const w=await fh.createWritable();await w.write(csvAll());await w.close();setBk();bkStatus("aktif · terakhir "+new Date().toLocaleTimeString("id-ID"),true)}catch(e){bkStatus("izin file perlu dikonfirmasi ulang");$("bkbtn").textContent="Lanjutkan backup otomatis";fh=null}}
 async function enableBackup(){
 if(!window.showSaveFilePicker){toast("Browser ini belum mendukung. Pakai Chrome/Edge, atau export manual");return}
 try{
