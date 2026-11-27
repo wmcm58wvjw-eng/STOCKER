@@ -40,10 +40,25 @@ nav button.on{color:var(--pri)}nav svg{width:24px;height:24px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chips .tag{margin-top:0}.loc{display:inline-block;font-weight:700;font-size:12px;padding:3px 10px;border-radius:8px;color:#0a8f63;background:rgba(16,185,129,.12);border:1.5px solid rgba(16,185,129,.55)}.qty{font-size:12px;color:var(--mut);margin-top:4px}.qty b{color:var(--tx);font-size:14px}
 @media(prefers-color-scheme:dark){.loc{color:#34d399}}
 .empty{text-align:center;color:var(--mut);padding:30px 0;font-size:14px}
+
+/* v5 poles */
+.tag,.loc{display:inline-flex;align-items:center;justify-content:center;height:28px;padding:0 12px;line-height:1;margin:0;border-radius:9px;font-size:12px;font-weight:700}
+.tag{border:1.5px solid rgba(0,122,255,.3)}
+.qty{display:inline-block;padding:4px 10px;border-radius:99px;background:var(--bg);margin-top:6px}
+.qty.q0{background:rgba(239,68,68,.12);color:var(--bad)}.qty.q0 b{color:var(--bad)}
+section{animation:fadeUp .28s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.btn,.chip,nav button{transition:transform .12s ease,background .2s ease,color .2s ease}
+.btn:active,.chip:active,nav button:active{transform:scale(.96)}
+.item[onclick]{border-radius:10px;transition:background .15s}.item[onclick]:active{background:rgba(0,122,255,.08)}
+.stats div{border-left:4px solid var(--pri)}
+nav button.on svg{transform:translateY(-2px);transition:transform .2s}
+.toast{animation:pop .25s ease}@keyframes pop{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+header svg{box-shadow:0 4px 14px rgba(0,0,0,.18)}
 </style></head><body>
 <header>
 <svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"><path d="M32 10l20 10v24L32 54 12 44V20z"/><path d="M12 20l20 10 20-10M32 30v24"/></svg>
-<div><h1>STOCKER</h1><p>Catat stok barang, simpel &amp; offline · v4</p></div></header>
+<div><h1>STOCKER</h1><p>Catat stok barang, simpel &amp; offline · v5</p></div></header>
 <main>
 <section id="p-input">
 <div class="card">
@@ -120,7 +135,7 @@ const q=$("q").value.toLowerCase(),f=$("f").value;
 const L=items.filter(x=>(!f||x.jenis===f)&&(x.nama+x.kode+x.lok).toLowerCase().includes(q));
 $("st1").textContent=items.length;$("st2").textContent=items.reduce((a,b)=>a+(+b.jumlah||0),0).toLocaleString("id-ID");
 $("list").innerHTML=L.length?L.map(x=>`<div class="item"><div><b>${esc(x.nama)}</b><small>Kode: ${esc(x.kode)}</small><div class="chips"><span class="tag">${x.jenis}</span><span class="loc">${esc(x.lok||"Belum ada lokasi")}</span></div></div>
-<div style="text-align:right"><div class="price">${rp(x.harga)}</div><div class="qty">Jumlah: <b>${x.jumlah||0}</b></div></div></div>`).join(""):'<div class="empty">Belum ada data barang</div>'}
+<div style="text-align:right"><div class="price">${rp(x.harga)}</div><div class="qty${x.jumlah?"":" q0"}">Jumlah: <b>${x.jumlah||0}</b></div></div></div>`).join(""):'<div class="empty">Belum ada data barang</div>'}
 
 function parseCSV(t){t=t.replace(/^\ufeff/,"");const d=(t.split("\n")[0].match(/;/g)||[]).length>(t.split("\n")[0].match(/,/g)||[]).length?";":",";
 const rows=[];let r=[],c="",q=false;for(let i=0;i<t.length;i++){const ch=t[i];
@@ -144,7 +159,7 @@ let eid=null,ej=null;
 function drawE(){$("etypes").innerHTML=TYPES.map(t=>`<button class="chip ${t===ej?"on":""}" onclick="ej='${t}';drawE()">${t}</button>`).join("")}
 function renderEdit(){const q=$("eq").value.toLowerCase();
 const L=items.filter(x=>(x.nama+x.kode+x.lok+x.jenis).toLowerCase().includes(q));
-$("el").innerHTML=L.length?L.map(x=>`<div class="item" style="cursor:pointer" onclick="openEdit(${x.id})"><div><b>${esc(x.nama)}</b><small>Kode: ${esc(x.kode)}</small><div class="chips"><span class="tag">${x.jenis}</span><span class="loc">${esc(x.lok||"Belum ada lokasi")}</span></div></div><div style="text-align:right"><div class="price">${rp(x.harga)} ›</div><div class="qty">Jumlah: <b>${x.jumlah||0}</b></div></div></div>`).join(""):'<div class="empty">Belum ada barang. Tambahkan dulu di tab Input.</div>'}
+$("el").innerHTML=L.length?L.map(x=>`<div class="item" style="cursor:pointer" onclick="openEdit(${x.id})"><div><b>${esc(x.nama)}</b><small>Kode: ${esc(x.kode)}</small><div class="chips"><span class="tag">${x.jenis}</span><span class="loc">${esc(x.lok||"Belum ada lokasi")}</span></div></div><div style="text-align:right"><div class="price">${rp(x.harga)} ›</div><div class="qty${x.jumlah?"":" q0"}">Jumlah: <b>${x.jumlah||0}</b></div></div></div>`).join(""):'<div class="empty">Belum ada barang. Tambahkan dulu di tab Input.</div>'}
 function openEdit(id){const x=items.find(i=>i.id===id);if(!x)return;eid=id;ej=x.jenis;drawE();
 $("etitle").textContent="✏️ Mengedit: "+x.nama;$("ekode").value=x.kode;$("enama").value=x.nama;$("eharga").value=x.harga;$("ejml").value=x.jumlah||0;$("elok").value=x.lok;
 $("elist").classList.add("hide");$("eform").classList.remove("hide");scrollTo(0,0)}
